@@ -20,6 +20,8 @@ These steps are instructions from Chris, not suggestions. You do not get to deci
 
 This skill syncs the global skills directory (`~/.claude/skills/`) with its remote git repo so skills are shared across machines.
 
+**Order matters: commit first, then pull, then push.** `git pull --rebase` refuses to run while there are uncommitted changes, so local changes are committed before the pull. Do not try to pull with a dirty working tree.
+
 ## Process
 
 ### Step 1: Check Status
@@ -30,19 +32,25 @@ git -C ~/.claude/skills status
 
 Show Chris what's changed locally.
 
-### Step 2: Pull Remote Changes
+### Step 2: Make Sure the Remote Uses SSH
 
-Pull any remote changes first to avoid conflicts:
+HTTPS remotes cannot authenticate non-interactively on this machine (no stored credentials, and git cannot prompt), so every push over HTTPS fails with `could not read Username`. The remote must use SSH.
 
 ```bash
-git -C ~/.claude/skills pull --rebase origin main
+git -C ~/.claude/skills remote get-url origin
 ```
 
-If the remote doesn't exist yet (first push), skip this step.
+If the URL starts with `https://github.com/`, convert it to the SSH form and set it, with no confirmation needed:
+
+```bash
+git -C ~/.claude/skills remote set-url origin git@github.com:<owner>/<repo>.git
+```
+
+For example, `https://github.com/assertchris/claude-skills.git` becomes `git@github.com:assertchris/claude-skills.git`. If the URL is already SSH, change nothing. If there is no `origin` remote, skip the pull in Step 5 (first push).
 
 ### Step 3: Scan for Sensitive Content
 
-Before committing, review every changed/new file for sensitive content. Read each file that would be committed and look for:
+Before committing, review every changed/new file for sensitive content. Read each file that would be committed (or read its diff) and look for:
 
 - API keys, tokens, secrets, passwords (e.g. patterns like `sk-`, `ghp_`, `Bearer`, `password`, `secret`, `token` followed by actual values)
 - Hardcoded URLs to internal/private services
@@ -58,6 +66,8 @@ If nothing sensitive is found, proceed silently.
 
 For each changed or new skill, create a separate commit with a descriptive message. Use `git diff` and `git status` to understand what changed.
 
+**What counts as a skill:** a directory containing a `SKILL.md`. Untracked directories that are not skills (for example `synced/`) are never committed. Leave them alone and mention them in the report.
+
 **Commit message patterns:**
 - New skill: `Add <skill-name> skill`
 - Modified skill: `Update <skill-name>: <brief description of what changed>`
@@ -65,20 +75,50 @@ For each changed or new skill, create a separate commit with a descriptive messa
 
 If multiple files changed within one skill, group them in a single commit. If multiple skills changed, make separate commits per skill.
 
+End every commit message with the co-author line for the current model.
+
 ```bash
-git -C ~/.claude/skills add custom-<name>/
-git -C ~/.claude/skills commit -m "<message>"
+git -C ~/.claude/skills add <skill-name>/
+git -C ~/.claude/skills commit -m "<message>
+
+Co-Authored-By: <current model name> <noreply@anthropic.com>"
 ```
 
-### Step 5: Push
+If there are no changes to commit, skip this step.
+
+### Step 5: Pull Remote Changes
+
+The working tree is now clean, so the rebase can run:
+
+```bash
+git -C ~/.claude/skills pull --rebase origin main
+```
+
+If the remote doesn't exist yet (first push), skip this step. If it reports conflicts, see "Merge Conflicts" below.
+
+### Step 6: Push
 
 ```bash
 git -C ~/.claude/skills push -u origin main
 ```
 
-### Step 6: Report
+If the push fails with an authentication error and the remote is still HTTPS, go back to Step 2, fix the remote, and push again. If it fails over SSH, stop and report the exact error to Chris.
 
-Summarize what was synced: how many skills committed, pushed, and/or pulled.
+### Step 7: Verify
+
+Do not trust the push output. Confirm against the remote:
+
+```bash
+git -C ~/.claude/skills fetch origin
+git -C ~/.claude/skills status -sb
+git -C ~/.claude/skills rev-parse --short HEAD origin/main
+```
+
+The branch must show neither `ahead` nor `behind`, and `HEAD` and `origin/main` must be the same commit. If they differ, the sync is not done: say so and stop.
+
+### Step 8: Report
+
+Summarize what was synced: how many skills committed, pushed, and/or pulled, and the final commit on `origin/main`. Mention any untracked non-skill directories that were left alone.
 
 ## Edge Cases
 
@@ -104,3 +144,6 @@ git -C ~/.claude/skills rebase --abort
 2. **DON'T** resolve merge conflicts automatically — inform Chris and abort
 3. **DON'T** commit unrelated files outside of skill directories
 4. **DON'T** modify any skill content during sync — only commit what's already there
+5. **DON'T** try to pull while there are uncommitted changes — commit first (Step 4 comes before Step 5 for this reason)
+6. **DON'T** stop and ask Chris about an HTTPS remote — Step 2 already says exactly what to do
+7. **DON'T** report the sync as done before Step 7 has confirmed `HEAD` equals `origin/main`
