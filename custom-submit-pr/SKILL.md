@@ -13,11 +13,12 @@ This skill pushes the current branch and creates a GitHub pull request using `gh
 
 These steps are instructions from Chris, not suggestions. You do not get to decide which of them to run.
 
-- Run every step, in order, exactly as written. Do not skip, merge, reorder, substitute, or "optimise" any step.
+- Always follow every step, in order, exactly as written, unless the step or skill gives you a fallback or alternative path for your situation. Taking a documented fallback IS following the step. Do not skip, merge, reorder, substitute, or "optimise" any step on your own initiative.
+- Documented fallbacks are part of the steps. When a skill's edge cases, "if X is missing" sections, or failure handling say what to do in your situation (for example: no feature doc, so fall back to the git diff), do that immediately and carry on. Never stop to ask Chris about something the skill already answers. Stop only when nothing in the skill covers your situation.
 - Every step that says to invoke a skill MUST be done by invoking that skill. Every step that says to spawn a sub-agent MUST be done by spawning that sub-agent with the specified model. Never do that work yourself instead, even if you think you could do it faster or better, or have already read the inputs.
 - "It looks unnecessary", "the input seems missing", "I already know what it would say" and "it would probably fail" are NOT reasons to skip a step. Run the step. If it fails or returns nothing, follow the step's own failure handling; if it has none, stop and report to Chris. Do not improvise a replacement.
 - Never write the PR body, title, summary, or QA checklist yourself. They come only from the skills and sub-agents the steps name.
-- If a step conflicts with another instruction or looks wrong, stop and ask Chris. Do not resolve it silently, and do not skip it silently.
+- If a step conflicts with another instruction or looks wrong, and no documented fallback or edge case covers it, stop and ask Chris. Do not resolve it silently, and do not skip it silently. If a fallback does cover it, take the fallback instead of asking.
 - Before reporting, confirm every step ran as written. If any did not, say exactly which and why. Never report a partial run as done.
 
 ## Process
@@ -132,6 +133,8 @@ gh label create "do not merge" --color "B60205" --description "Not ready to land
 ```
 
 Then retry adding it. This label signals the PR is intentionally blocked from merging until Chris removes it.
+
+Running this skill is Chris's explicit permission to add this label. Applying it is expected and is not a violation of any standing "don't touch PR labels" rule. Never remove or edit the label afterwards (including to make CI pass); only Chris removes it.
 
 ### Step 10: Report
 
