@@ -9,11 +9,12 @@ allowed-tools: Bash, Read, Edit, Glob
 
 These steps are instructions from Chris, not suggestions. You do not get to decide which of them to run.
 
-- Run every step, in order, exactly as written. Do not skip, merge, reorder, substitute, or "optimise" any step.
+- Always follow every step, in order, exactly as written, unless the step or skill gives you a fallback or alternative path for your situation. Taking a documented fallback IS following the step. Do not skip, merge, reorder, substitute, or "optimise" any step on your own initiative.
+- Documented fallbacks are part of the steps. When a skill's edge cases, "if X is missing" sections, or failure handling say what to do in your situation (for example: no feature doc, so fall back to the git diff), do that immediately and carry on. Never stop to ask Chris about something the skill already answers. Stop only when nothing in the skill covers your situation.
 - Every step that says to invoke a skill MUST be done by invoking that skill, and you MUST then follow that skill's steps completely, including every skill and sub-agent it names. Every step that says to spawn a sub-agent MUST be done by spawning that sub-agent, with the specified model. Never do that work yourself instead, even if you think you could do it faster or better, or have already read the inputs.
 - "It looks unnecessary", "the input seems missing", "I already know what it would say" and "it would probably fail" are NOT reasons to skip a step. Run it. If it fails or returns nothing, follow the step's own failure handling; if it has none, stop and report to Chris. Do not improvise a replacement.
 - Never write content that a step assigns to a skill or sub-agent (summaries, checklists, reports, titles, bodies) yourself.
-- If a step conflicts with another instruction or looks wrong, stop and ask Chris. Do not resolve it silently, and do not skip it silently.
+- If a step conflicts with another instruction or looks wrong, and no documented fallback or edge case covers it, stop and ask Chris. Do not resolve it silently, and do not skip it silently. If a fallback does cover it, take the fallback instead of asking.
 - Before reporting, confirm every step ran as written. If any did not, say exactly which and why. Never report a partial run as done.
 
 # Watch CI Until Green
@@ -89,8 +90,8 @@ Classify the output:
 
 If output matches `no checks` or `could not find any checks`:
 - Increment `noCheckAttempts`.
-- If `noCheckAttempts >= 3`: report "No CI checks found after 3 attempts — skipping CI watch." and exit.
-- Otherwise: echo "No checks yet (attempt {noCheckAttempts}/3), waiting 30s..." → sleep 30 → loop.
+- If `noCheckAttempts >= 3`: run `gh run list --branch {headRefName} --repo {owner}/{repo} --limit 3` and report "No CI checks registered after 3 attempts — the runner may not be picking up jobs (no runs exist for this branch)." (or list the runs if there are some). Then skip the CI watch and exit.
+- Otherwise: echo "No checks yet (attempt {noCheckAttempts}/3), waiting 30s..." → wait up to 30s with `timeout 25 gh pr checks {prUrl} --watch` (never a bare `sleep`, which can be blocked in the foreground) → loop.
 
 ### All passing
 
@@ -101,7 +102,7 @@ If output contains no `fail` or `error` words, and contains no `pending` or `in_
 
 If output contains `pending`, `in_progress`, or `queued`:
 - Reset `noCheckAttempts = 0`.
-- Echo "Checks still running, waiting 30s..." → sleep 30 → loop.
+- Echo "Checks still running, waiting 30s..." → wait up to 30s with `timeout 25 gh pr checks {prUrl} --watch` (never a bare `sleep`, which can be blocked in the foreground) → loop.
 
 ### Failures present
 
@@ -116,7 +117,7 @@ gh pr checks {prUrl} --json name,state,conclusion 2>/dev/null
 - Collect the names of all failing checks (those with `state == "FAILURE"` or `conclusion == "failure"`).
 - **Filter out label-related failures**: remove any failing check whose name matches any pattern in `labelCheckPatterns`.
 - If **all** failing checks were filtered out:
-  - Echo "Only label-related checks are failing ({filteredCheckNames}){hasBlockingLabel ? ' — expected while blocking label is present' : ''}. Waiting 30s..." → sleep 30 → loop.
+  - Echo "Only label-related checks are failing ({filteredCheckNames}){hasBlockingLabel ? ' — expected while blocking label is present' : ''}. Waiting 30s..." → wait up to 30s with `timeout 25 gh pr checks {prUrl} --watch` (never a bare `sleep`, which can be blocked in the foreground) → loop.
 - Otherwise there are **real failures** — proceed to Step 5.
 
 ---
@@ -208,7 +209,7 @@ Report: "Push failed after fix attempt {fixAttempts}. Stopping." and exit with f
 
 ### 5f — Re-enter poll loop
 
-Echo "Fix pushed. Waiting 60s for CI to register the new commit..." → sleep 60 → return to Step 4.
+Echo "Fix pushed. Waiting 60s for CI to register the new commit..." → wait about 60s with `timeout 60 gh pr checks {prUrl} --watch` (never a bare `sleep`) → return to Step 4.
 
 ---
 
