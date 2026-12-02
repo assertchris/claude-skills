@@ -7,6 +7,16 @@ allowed-tools: Bash, Skill
 
 # PR
 
+## Execution Rules — MANDATORY
+
+These steps are instructions from Chris, not suggestions. You do not get to decide which of them to run.
+
+- Run every step, in order, exactly as written. Do not skip, merge, reorder, substitute, or "optimise" any step.
+- Every step that says to invoke a skill MUST be done by invoking that skill, and you MUST then follow that skill's steps completely, including every skill and sub-agent it names. Never do that work yourself instead.
+- "It looks unnecessary", "the input seems missing" and "I already know what it would say" are NOT reasons to skip a step. Run it. If it fails, follow its own failure handling, or stop and report to Chris. Do not improvise a replacement.
+- If a step conflicts with another instruction or looks wrong, stop and ask Chris. Do not resolve it silently.
+- Before reporting, confirm every step ran as written. If any did not, say exactly which and why. Never report a partial run as done.
+
 ## Parameters (from ARGUMENTS)
 
 | Key | Purpose | Default |
