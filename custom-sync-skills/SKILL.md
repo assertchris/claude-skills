@@ -66,7 +66,9 @@ If nothing sensitive is found, proceed silently.
 
 For each changed or new skill, create a separate commit with a descriptive message. Use `git diff` and `git status` to understand what changed.
 
-**What counts as a skill:** a directory containing a `SKILL.md`. Untracked directories that are not skills (for example `synced/`) are never committed. Leave them alone and mention them in the report.
+**What gets committed:** every skill, meaning a directory containing a `SKILL.md`, and repo-level config files at the repo root such as `.gitignore`. Untracked directories that are not skills and not ignored are never committed. Leave them alone and mention them in the report. (`synced/` is listed in `.gitignore`, so it never appears.)
+
+Repo-level files at the root (for example `.gitignore`) get their own commit with a message like `Add .gitignore: <what it does>` or `Update .gitignore: <what changed>`.
 
 **Commit message patterns:**
 - New skill: `Add <skill-name> skill`
@@ -111,8 +113,11 @@ Do not trust the push output. Confirm against the remote:
 ```bash
 git -C ~/.claude/skills fetch origin
 git -C ~/.claude/skills status -sb
-git -C ~/.claude/skills rev-parse --short HEAD origin/main
+git -C ~/.claude/skills rev-parse --short HEAD
+git -C ~/.claude/skills rev-parse --short origin/main
 ```
+
+Run the two `rev-parse` commands separately: `--short` accepts only one revision, so passing both in a single call fails with `Needed a single revision`.
 
 The branch must show neither `ahead` nor `behind`, and `HEAD` and `origin/main` must be the same commit. If they differ, the sync is not done: say so and stop.
 
@@ -142,7 +147,7 @@ git -C ~/.claude/skills rebase --abort
 
 1. **DON'T** force push
 2. **DON'T** resolve merge conflicts automatically — inform Chris and abort
-3. **DON'T** commit unrelated files outside of skill directories
+3. **DON'T** commit unrelated files. Skill directories and repo-level config files at the root (such as `.gitignore`) are fine to commit; anything else outside a skill directory is not
 4. **DON'T** modify any skill content during sync — only commit what's already there
 5. **DON'T** try to pull while there are uncommitted changes — commit first (Step 4 comes before Step 5 for this reason)
 6. **DON'T** stop and ask Chris about an HTTPS remote — Step 2 already says exactly what to do
