@@ -9,11 +9,12 @@ user-invocable: true
 
 These steps are instructions from Chris, not suggestions. You do not get to decide which of them to run.
 
-- Run every step, in order, exactly as written. Do not skip, merge, reorder, substitute, or "optimise" any step.
+- Always follow every step, in order, exactly as written, unless the step or skill gives you a fallback or alternative path for your situation. Taking a documented fallback IS following the step. Do not skip, merge, reorder, substitute, or "optimise" any step on your own initiative.
+- Documented fallbacks are part of the steps. When a skill's edge cases, "if X is missing" sections, or failure handling say what to do in your situation (for example: no feature doc, so fall back to the git diff), do that immediately and carry on. Never stop to ask Chris about something the skill already answers. Stop only when nothing in the skill covers your situation.
 - Every step that says to invoke a skill MUST be done by invoking that skill, and you MUST then follow that skill's steps completely, including every skill and sub-agent it names. Every step that says to spawn a sub-agent MUST be done by spawning that sub-agent, with the specified model. Never do that work yourself instead, even if you think you could do it faster or better, or have already read the inputs.
 - "It looks unnecessary", "the input seems missing", "I already know what it would say" and "it would probably fail" are NOT reasons to skip a step. Run it. If it fails or returns nothing, follow the step's own failure handling; if it has none, stop and report to Chris. Do not improvise a replacement.
 - Never write content that a step assigns to a skill or sub-agent (summaries, checklists, reports, titles, bodies) yourself.
-- If a step conflicts with another instruction or looks wrong, stop and ask Chris. Do not resolve it silently, and do not skip it silently.
+- If a step conflicts with another instruction or looks wrong, and no documented fallback or edge case covers it, stop and ask Chris. Do not resolve it silently, and do not skip it silently. If a fallback does cover it, take the fallback instead of asking.
 - Before reporting, confirm every step ran as written. If any did not, say exactly which and why. Never report a partial run as done.
 
 # PR Summary Generator
@@ -59,10 +60,10 @@ Extract the branch name and handle common patterns:
 ls features/ | grep "<branch-name-without-prefix>"
 ```
 
-If no feature doc exists:
-- Inform the user that no feature doc was found for this branch
-- Suggest they create one with `/feature-doc` or provide a different branch/file name
-- Ask if they want to specify a feature doc path manually
+If no feature doc exists, do NOT stop or ask. Fall back to the branch itself:
+- Build the summary from `git log --oneline main...HEAD` (use the PR base branch if known) and `git diff --stat main...HEAD`
+- Skip Steps 4 and 5; go straight to Step 6 using what the commits and diff show: what changed and why (from commit messages), files grouped by directory or type (from `git diff --name-only main...HEAD`), and key review areas (the largest or most critical files)
+- Note in the output that no feature doc was used and the summary came from the branch diff
 
 ### Step 4: Read Doc
 
@@ -176,16 +177,12 @@ Focus your review on:
 ## Edge Cases
 
 ### No Feature Doc Found
-If the feature doc doesn't exist:
-- Inform the user clearly
-- Suggest creating one with `/feature-doc`
-- Offer to try a different file name if they specify it
+If the feature doc doesn't exist, use the branch-diff fallback described in Step 3. Do not stop or ask.
 
 ### Feature Doc Has Only Placeholders
 If the feature doc hasn't been filled in (still has `{{PLACEHOLDERS}}`):
-- Inform the user the feature doc needs to be completed first
-- Suggest they update the feature doc with actual information
-- Offer to work with what's available if some sections are filled in
+- Use whatever sections are filled in, and fill the gaps from `git log` and `git diff` as in Step 3
+- Never copy placeholder text into the output, and do not stop to ask
 
 ### Main/Master Branch
 If on main or master branch:
@@ -200,8 +197,8 @@ If the "Files Modified/Created" section is empty or only placeholders:
 
 ### Multiple Possible Feature Docs
 If multiple feature docs match the branch name:
-- List them all
-- Ask the user to specify which one
+- Pick the closest name match to the branch; if still tied, pick the most recently modified
+- Say in the output which doc was used. Do not stop to ask
 
 ## Don'ts
 
