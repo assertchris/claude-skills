@@ -11,10 +11,11 @@ allowed-tools: Bash, Skill
 
 These steps are instructions from Chris, not suggestions. You do not get to decide which of them to run.
 
-- Run every step, in order, exactly as written. Do not skip, merge, reorder, substitute, or "optimise" any step.
+- Always follow every step, in order, exactly as written, unless the step or skill gives you a fallback or alternative path for your situation. Taking a documented fallback IS following the step. Do not skip, merge, reorder, substitute, or "optimise" any step on your own initiative.
+- Documented fallbacks are part of the steps. When a skill's edge cases, "if X is missing" sections, or failure handling say what to do in your situation (for example: no feature doc, so fall back to the git diff), do that immediately and carry on. Never stop to ask Chris about something the skill already answers. Stop only when nothing in the skill covers your situation.
 - Every step that says to invoke a skill MUST be done by invoking that skill, and you MUST then follow that skill's steps completely, including every skill and sub-agent it names. Never do that work yourself instead.
 - "It looks unnecessary", "the input seems missing" and "I already know what it would say" are NOT reasons to skip a step. Run it. If it fails, follow its own failure handling, or stop and report to Chris. Do not improvise a replacement.
-- If a step conflicts with another instruction or looks wrong, stop and ask Chris. Do not resolve it silently.
+- If a step conflicts with another instruction or looks wrong, and no documented fallback or edge case covers it, stop and ask Chris. Do not resolve it silently, and do not skip it silently. If a fallback does cover it, take the fallback instead of asking.
 - Before reporting, confirm every step ran as written. If any did not, say exactly which and why. Never report a partial run as done.
 
 ## Parameters (from ARGUMENTS)
