@@ -2,7 +2,7 @@
 name: custom-workflow-summary
 description: Turn a stream-of-consciousness voice dictation or a third-party transcript into a numbered video script outline saved as a Friday note. Triggered when Chris says "summary of this", "script summary of this", or similar.
 user-invocable: true
-allowed-tools: Bash, Read, Glob, mcp__friday__friday_notes_create, mcp__friday__friday_notes_search, mcp__friday__friday_facts_search
+allowed-tools: Bash, Read, Glob, mcp__friday__friday_notes_create, mcp__friday__friday_notes_search
 ---
 
 ## Execution Rules — MANDATORY
@@ -61,13 +61,12 @@ Run the following quickly, in parallel:
 
 1. `ls ~/Code/` — check if any directory name matches the topic keywords in the content
 2. Search Friday notes for the topic: `friday_notes_search` with 1–2 key terms
-3. Search Friday facts for the topic: `friday_facts_search` with 1–2 key terms
 
-If you find **likely matches** (a project directory, a note, or a fact that clearly relates), surface them before proceeding:
+If you find **likely matches** (a project directory or a note that clearly relates), surface them before proceeding:
 
 > "I found `~/Code/friday.assertchris.dev` and a note titled 'Agent Rewrite Plan' that look relevant. Want me to dig into them before I generate the summary?"
 
-Wait for approval. If Chris says yes, read the relevant files (README, recent git log, key source files) and Friday notes/facts. Keep all findings — they inform Friday's Take only, not the main script.
+Wait for approval. If Chris says yes, read the relevant files (README, recent git log, key source files) and Friday notes. Keep all findings — they inform Friday's Take only, not the main script.
 
 If nothing matches, skip silently and proceed.
 
