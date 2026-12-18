@@ -54,6 +54,18 @@ Determine which phases are already complete based on `completion-via:`:
 - **`progress`**: The Progress section at the bottom of the doc tracks Completed / In Progress / To Do. Any phase listed under "Completed" is done — skip it.
 - **`git-log`**: Run `git log --oneline`. Any commit whose message starts with `Phase N:` means that phase is complete — skip it.
 
+## Step 3b: Collect the repo's rule files
+
+Once per run, from the repo root, list every rule file that exists:
+
+```bash
+ls CLAUDE.md AGENTS.md CONTRIBUTING.md .claude/rules/*.md 2>/dev/null
+```
+
+Store the result as `RULE_FILES`. Rule files under `.claude/rules/` may start with a `paths:` header that scopes them to certain files; they still go in the list.
+
+If the list is empty, set `RULE_FILES` to "none" and carry on.
+
 ## Step 4: Implement each incomplete phase
 
 For each incomplete phase, in order:
@@ -67,19 +79,21 @@ For each incomplete phase, in order:
    Phase: [phase number and title from the plan doc]
 
    Instructions:
-   - Read CLAUDE.md for pre-commit checks, code style rules, and testing conventions
+   - Before writing any code, read every one of these rule files in full: [RULE_FILES]. They hold the repo's pre-commit checks, code style rules, and testing conventions. A rule file with a `paths:` header applies to the files it matches, including files you are about to create.
    - Read the plan doc at [path] for full context on this phase
    - Implement ONLY this phase
    - Run the following pre-commit checks and fix any issues: [pre-commit commands]
+   - Before you commit, review your full diff (`git diff` plus any new files) against each rule file that applies to the paths you changed. The pre-commit checks do not cover most rules, so read the rules again and compare. Fix every breach and re-run the pre-commit checks. Do not commit until the diff follows the rules.
    - When running tests, scope them to this branch only — do NOT run the full test suite. Run `git diff main...HEAD --name-only` to identify changed source files, derive the corresponding test files, and pass only those to the test runner. CI handles full-suite regressions; local runs must be fast.
    - [If completion-via is 'progress':] Update the plan doc's Progress section: move this phase from To Do/In Progress to Completed
    - Commit all changes with a message starting with 'Phase N: ' (e.g. 'Phase 1: Add Question types and extend PlanState')
 
-   Do NOT work on any other phase. Stop after committing."
+   Do NOT work on any other phase. Stop after committing. In your final message, add a line `Rules checked:` naming each rule file you compared the diff against, and how many breaches you fixed (or none)."
 
 2. After the sub-agent finishes, verify completion based on `completion-via:`:
    - **`progress`**: Re-read the plan doc's Progress section. Confirm this phase now appears under "Completed".
    - **`git-log`**: Run `git log --oneline -5`. Confirm the most recent commit starts with `Phase N:` for this phase.
+   - Also confirm the sub-agent's final message has a `Rules checked:` line that names the rule files from `RULE_FILES` (unless `RULE_FILES` is "none"). If it is missing or names none of them, treat the phase as failed.
    - If verification fails, tell the user which phase failed and stop — do not continue.
 
 3. Move to the next incomplete phase.
